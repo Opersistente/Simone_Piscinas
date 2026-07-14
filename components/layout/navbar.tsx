@@ -11,18 +11,22 @@ import { MobileNav } from "@/components/layout/mobile-nav";
 import { mainNav } from "@/data/nav";
 import { whatsappMessages } from "@/lib/whatsapp";
 import { useScrollPosition } from "@/hooks/use-scroll-position";
+import { useScrollDirection } from "@/hooks/use-scroll-direction";
 import { cn } from "@/lib/utils";
 
 export function Navbar() {
   const scrolled = useScrollPosition(12);
+  const hidden = useScrollDirection(96);
   const pathname = usePathname();
   const [servicesOpen, setServicesOpen] = useState(false);
+  const showServicesPanel = servicesOpen && !hidden;
 
   return (
     <header
       className={cn(
-        "sticky top-0 z-40 w-full border-b border-transparent bg-white/90 backdrop-blur-md transition-shadow",
-        scrolled && "border-border shadow-[0_1px_0_0_rgba(0,0,0,0.02),0_8px_24px_-16px_rgba(6,35,44,0.25)]"
+        "sticky top-0 z-40 w-full border-b border-transparent bg-white/90 backdrop-blur-md transition-[transform,box-shadow] duration-300 ease-out",
+        scrolled && "border-border shadow-[0_1px_0_0_rgba(0,0,0,0.02),0_8px_24px_-16px_rgba(6,35,44,0.25)]",
+        hidden ? "-translate-y-full" : "translate-y-0"
       )}
     >
       <div className="container-site flex h-18 items-center justify-between py-3">
@@ -61,7 +65,7 @@ export function Navbar() {
                     {item.label}
                     <Icon name="ChevronDown" className="size-3.5" aria-hidden="true" />
                   </button>
-                  {servicesOpen ? (
+                  {showServicesPanel ? (
                     <div className="absolute top-full left-0 w-56 rounded-xl border border-border bg-white p-2 shadow-lg">
                       {item.children.map((child) => (
                         <Link
